@@ -1,4 +1,4 @@
-# CityHub 二次开发
+# CityHub 项目设计与面试笔记
 
 从 [CityHub 的 MIT 许可源码](https://github.com/Xiaoc7r/CityHub) 的 [源码快照](https://github.com/Xiaoc7r/CityHub/tree/02b45fe54c7c01ca380715e14f1dadb6c5b46c72) 开始，业务沿用黑马点评的门店、登录与优惠券场景。本次改动聚焦秒杀订单。项目使用 Java 8、Spring Boot 2.3.12、MyBatis-Plus、MySQL、Redis、Lua 和 RocketMQ。
 
@@ -16,12 +16,6 @@ java -jar target/hm-dianping-0.0.1-SNAPSHOT.jar
 ```
 
 本地 API 监听 `http://127.0.0.1:8081`。Compose 首次启动 MySQL 时导入 `src/main/resources/db/hmdp.sql`，其中含门店、分类和优惠券示例数据。用户通过模拟验证码登录创建。如果已有数据库，请先备份，按照 `src/main/resources/db/upgrade-voucher-order.sql` 单独核对重复记录，再执行唯一索引迁移。全量初始化 SQL 会重建示例表。连接参数可通过 `DB_URL`、`DB_USER`、`DB_PASSWORD`、`REDIS_HOST`、`REDIS_PORT`、`REDIS_PASSWORD`、`ROCKETMQ_NAME_SERVER` 覆盖。Compose 里的账号和密码用于本机示例。
-
-这台电脑的兼容 Java 8 已放在工作区的 `target/cityhub-jdk8`。用现成的 JAR 启动时，在 `CityHub` 目录执行：
-
-```powershell
-& ../target/cityhub-jdk8/jdk1.8.0_514/bin/java.exe -jar target/hm-dianping-0.0.1-SNAPSHOT.jar
-```
 
 另开 PowerShell 7.3 或更新版本验证订单链路：
 
@@ -41,9 +35,9 @@ java -jar target/hm-dianping-0.0.1-SNAPSHOT.jar
 
 ## 简历项目描述
 
-**CityHub｜本地生活服务平台｜基于开源项目二次开发**
+**CityHub｜本地生活服务平台**
 
-面向用户提供商铺浏览、探店笔记、优惠券秒杀等服务。二次开发聚焦秒杀订单，完善 RocketMQ 消费幂等、订单状态查询、账号归属校验和本地验收。
+面向用户提供商铺浏览、探店笔记、优惠券秒杀等服务。项目重点是秒杀订单，完善 RocketMQ 消费幂等、订单状态查询、账号归属校验和本地验收。
 
 **技术栈**　Java 8、Spring Boot 2.3.12、Spring MVC、Spring AOP、MyBatis-Plus、MySQL、Redis、Lua、RocketMQ、Docker Compose。
 
@@ -54,7 +48,7 @@ java -jar target/hm-dianping-0.0.1-SNAPSHOT.jar
 - 新增基于订单 ID 与登录用户 ID 的订单查询和模拟支付归属校验，将 64 位订单号转为字符串返回，支持客户端轮询订单状态，解决异步下单结果难确认、跨账号操作和 JavaScript 订单号精度丢失问题。
 - 完善 RocketMQ 延迟关单链路，通过待支付状态条件更新协调支付与关单，在同一事务中完成关单和 MySQL 库存恢复。补充 Docker Compose 和端到端脚本，复现消息重投、重复抢券、账号权限和超时关单。
 
-### 本次二次开发明细
+### 订单模块实现明细
 
 | 项目亮点 | 引入或使用什么技术 | 实现什么功能 | 达到什么效果 | 解决什么问题 |
 | --- | --- | --- | --- | --- |
@@ -67,7 +61,7 @@ java -jar target/hm-dianping-0.0.1-SNAPSHOT.jar
 | 延迟关单与库存归还 | RocketMQ 延迟消息、MySQL 状态条件更新、Spring 事务 | 入库事务结束后发送关单消息。发送失败时让订单消息重试。关单只将待支付订单改为取消，并在同一事务中恢复 MySQL 库存 | 已支付订单保留，重复关单不会重复恢复数据库库存 | 延时消息重投、支付与关单竞争、关单成功但恢复数据库库存失败 |
 | 本地环境与验收 | Docker Compose、环境变量、MySQL 初始化和迁移 SQL、PowerShell | 增加依赖服务编排、连接配置、兼容 MySQL 8.4 的初始化 SQL、已有数据库唯一索引迁移和端到端验证脚本 | 可在统一环境回放相同订单流程。实测库存为 2 时，两笔订单分别支付和取消后，MySQL 剩余库存为 1 | 手工配置容易遗漏、旧表结构不兼容、简历描述缺少可复现证据 |
 
-### 原项目已有能力
+### 门店与互动模块
 
 下面这些适合用于**项目整体介绍**和技术追问。个人贡献优先写上表中实际修改过的内容。
 
@@ -121,4 +115,4 @@ CityHub 是一个参考黑马点评的本地生活服务后端。用户先登录
 
 ### 6. 面试时的一段完整介绍
 
-CityHub 是我基于开源项目做二次开发的本地生活服务后端，业务覆盖门店查询、探店笔记和优惠券秒杀。我重点改的是异步订单。入口先通过 Redis 登录态识别用户，用 AOP 和 Lua 限流，再用一段 Redis Lua 检查资格、预扣库存和限制一人一单，受理后把订单交给 RocketMQ。消费者用 Spring 事务把订单入库与 MySQL 条件扣库存放在一起，并用订单主键和用户、优惠券联合唯一索引兜底幂等。我还加了订单查询和支付归属校验，用状态条件更新处理支付与超时关单的竞争。本机已验证重投不重复扣库存、已付款订单不会被关单，以及未支付订单取消后 MySQL 库存得到恢复。这个版本的主要改进空间是 Redis 预扣与 MQ 投递之间的失败对账，以及取消之后的 Redis 库存回补。
+CityHub 是一个本地生活服务后端，业务覆盖门店查询、探店笔记和优惠券秒杀。我重点改的是异步订单。入口先通过 Redis 登录态识别用户，用 AOP 和 Lua 限流，再用一段 Redis Lua 检查资格、预扣库存和限制一人一单，受理后把订单交给 RocketMQ。消费者用 Spring 事务把订单入库与 MySQL 条件扣库存放在一起，并用订单主键和用户、优惠券联合唯一索引兜底幂等。我还加了订单查询和支付归属校验，用状态条件更新处理支付与超时关单的竞争。本机已验证重投不重复扣库存、已付款订单不会被关单，以及未支付订单取消后 MySQL 库存得到恢复。这个版本的主要改进空间是 Redis 预扣与 MQ 投递之间的失败对账，以及取消之后的 Redis 库存回补。
