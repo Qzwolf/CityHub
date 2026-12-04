@@ -1,0 +1,39 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: dingping
+      MYSQL_USER: cityhub
+      MYSQL_PASSWORD: cityhub_dev
+      MYSQL_ROOT_PASSWORD: root_dev
+    ports: ["127.0.0.1:3306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./src/main/resources/db/hmdp.sql:/docker-entrypoint-initdb.d/01-hmdp.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u cityhub -pcityhub_dev -D dingping -e 'SELECT 1 FROM tb_voucher_order LIMIT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  redis:
+    image: redis:7.4-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    volumes:
+      - redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+  nameserver:
+    image: apache/rocketmq:4.9.7
+    command: ["sh", "mqnamesrv"]
+    ports: ["127.0.0.1:9876:9876"]
+  broker:
+    image: apache/rocketmq:4.9.7
+    depends_on: [nameserver]
+    command: ["sh", "mqbroker", "-n", "nameserver:9876", "-c", "/opt/cityhub/broker.conf"]
+    environment:
+      JAVA_OPT_EXT: "-Duser.home=/home/rocketmq -server -Xms256m -Xmx256m -Xmn128m"
+    ports: ["127.0.0.1:10911:10911", "127.0.0.1:10909:10909"]
+    volumes:
+      - ./docker/broker.conf:/opt/cityhub/broker.conf:ro
+volumes:
+  mysql-data:
+  redis-data:
