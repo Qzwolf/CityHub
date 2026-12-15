@@ -2,6 +2,8 @@
 
 CityHub 提供门店查询、用户登录和优惠券秒杀功能。本文聚焦秒杀订单的处理流程。项目使用 Java 8、Spring Boot 2.3.12、MyBatis-Plus、MySQL、Redis、Lua 和 RocketMQ。
 
+> 当前实现说明（2026-12-15）：下文“订单模块实现明细”和第 3～6 节保留了加入受理对账、死信重试及库存回补之前的面试笔记。当前版本已经新增 `tb_seckill_order_intake`、`tb_seckill_stock_ledger`、`tb_voucher_order_event`，实现受理状态查询、定时对账、管理员死信重试、主动取消、模拟退款、Redis 幂等回补和订单时间线。最新流程、接口与验收范围以 [README.md](README.md) 为准。
+
 ## 本地运行
 
 需要启动 Docker Desktop，并准备 JDK 8 和 Maven 3.9。在此目录执行：

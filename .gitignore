@@ -3,3 +3,7 @@
 .env.*
 *.log
 /src/test/java/com/hmdp/tokens.txt
+
+.idea/
+
+.idea/

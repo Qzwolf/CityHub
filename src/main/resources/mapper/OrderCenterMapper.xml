@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hmdp.mapper.OrderCenterMapper">
+
+    <sql id="orderColumns">
+        CAST(i.id AS CHAR) AS id,
+        CAST(i.voucher_id AS CHAR) AS voucherId,
+        o.status AS status,
+        i.state AS state,
+        i.retry_count AS retryCount,
+        i.consume_failures AS consumeFailures,
+        i.redis_released AS redisReleased,
+        COALESCE(o.create_time, i.create_time) AS createTime,
+        o.pay_time AS payTime,
+        o.refund_time AS refundTime,
+        o.use_time AS useTime
+    </sql>
+
+    <select id="selectOwnedOrder" resultType="com.hmdp.dto.OrderCenterItem">
+        SELECT <include refid="orderColumns"/>
+        FROM tb_seckill_order_intake i
+        LEFT JOIN tb_voucher_order o ON o.id = i.id
+        WHERE i.id = #{orderId} AND i.user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <sql id="pageWhere">
+        WHERE i.user_id = #{userId}
+        <if test="status != null">
+            AND o.status = #{status}
+        </if>
+        <if test="state != null and state != ''">
+            AND i.state = #{state}
+        </if>
+    </sql>
+
+    <select id="selectOwnedPage" resultType="com.hmdp.dto.OrderCenterItem">
+        SELECT <include refid="orderColumns"/>
+        FROM tb_seckill_order_intake i
+        LEFT JOIN tb_voucher_order o ON o.id = i.id
+        <include refid="pageWhere"/>
+        ORDER BY i.create_time DESC, i.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countOwnedPage" resultType="long">
+        SELECT COUNT(*)
+        FROM tb_seckill_order_intake i
+        LEFT JOIN tb_voucher_order o ON o.id = i.id
+        <include refid="pageWhere"/>
+    </select>
+</mapper>

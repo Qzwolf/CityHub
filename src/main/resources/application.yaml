@@ -25,5 +25,11 @@ rocketmq:
   name-server: ${ROCKETMQ_NAME_SERVER:127.0.0.1:9876}
   producer:
     group: seckill-order-producer
+cityhub:
+  admin:
+    token: ${CITYHUB_ADMIN_TOKEN:}
+  order:
+    maintenance-initial-delay-ms: 5000
+    maintenance-interval-ms: 3000
 mybatis-plus:
   type-aliases-package: com.hmdp.entity
