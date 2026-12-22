@@ -1,5 +1,6 @@
 package com.hmdp.agent.shop.agent;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.hmdp.agent.shop.api.ShopSummary;
 import lombok.Value;
 
@@ -12,5 +13,6 @@ public class ShopAgentResponse {
     List<ShopSummary> recommendations;
     List<ToolTraceItem> steps;
     boolean degraded;
+    @JsonInclude(JsonInclude.Include.ALWAYS)
     String errorCode;
 }
