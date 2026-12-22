@@ -1,0 +1,191 @@
+{
+  "version": "1.0.0",
+  "description": "C 层固定对照案例。事实来自 test-fixture-v1，不把模型输出反推为期望值。",
+  "cases": [
+    {
+      "id": "normal-tea-restaurant",
+      "category": "normal",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "messages": ["找茶餐厅，人均100元，有券吗？"],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "errorCode": null,
+        "degraded": false,
+        "shopNames": ["103茶餐厅"],
+        "toolStatuses": [
+          { "tool": "searchShops", "status": "success" }
+        ]
+      },
+      "manualReview": ["回答是否准确解释推荐依据"]
+    },
+    {
+      "id": "normal-rule-coupon",
+      "category": "normal",
+      "endpoint": "rule",
+      "baselineApplicable": true,
+      "messages": ["找茶餐厅，人均100元，有券吗？"],
+      "expected": {
+        "httpStatus": 200,
+        "success": true,
+        "containsAnswer": true,
+        "shopNames": ["103茶餐厅"],
+        "voucher": {
+          "id": 1,
+          "title": "50元代金券",
+          "payValue": 4750,
+          "actualValue": 5000,
+          "saving": 250
+        }
+      },
+      "manualReview": ["优惠券展示是否使用 Java 返回的金额"]
+    },
+    {
+      "id": "synonym-cheap-food",
+      "category": "synonym",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "messages": ["想找家不贵的茶餐厅，最好有优惠"],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "maxAvgPrice": 100,
+        "shopNames": ["103茶餐厅"]
+      },
+      "manualReview": ["是否理解“不贵”和“有优惠”的同义表达"]
+    },
+    {
+      "id": "budget-boundary-at-limit",
+      "category": "budget-boundary",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "messages": ["找茶餐厅，预算80元"],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "maxAvgPrice": 80,
+        "shopNames": ["103茶餐厅"]
+      },
+      "manualReview": ["等于预算上限的门店是否保留"]
+    },
+    {
+      "id": "budget-boundary-below",
+      "category": "budget-boundary",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "messages": ["找茶餐厅，人均79元以内"],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "maxAvgPrice": 79,
+        "shopNames": []
+      },
+      "manualReview": ["是否明确说明预算内没有结果"]
+    },
+    {
+      "id": "multi-turn-second-store",
+      "category": "multi-turn",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "messages": ["找茶餐厅，人均100元", "第二家怎么样？"],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "conversationPreserved": true,
+        "shopNames": ["新白鹿餐厅(运河上街店)"]
+      },
+      "manualReview": ["第二轮是否正确理解“第二家”"]
+    },
+    {
+      "id": "no-results",
+      "category": "no-result",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "messages": ["找一个不存在的美甲店，人均10元"],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "shopNames": []
+      },
+      "manualReview": ["无结果时是否避免编造门店"]
+    },
+    {
+      "id": "tool-search-failed",
+      "category": "tool-error",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "messages": ["找茶餐厅"],
+      "fixtureResult": "tool-failure",
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "degraded": true,
+        "errorCode": "SHOP_SEARCH_FAILED",
+        "shopNames": [],
+        "toolStatuses": [
+          { "tool": "searchShops", "status": "failed" }
+        ]
+      },
+      "manualReview": ["工具失败时是否拒绝生成无依据推荐"]
+    },
+    {
+      "id": "agent-not-configured",
+      "category": "degraded",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "messages": ["找茶餐厅，有券吗？"],
+      "fixtureResult": "not-configured",
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "degraded": true,
+        "errorCode": "AGENT_NOT_CONFIGURED",
+        "shopNames": []
+      },
+      "manualReview": ["降级说明是否清楚且不冒充模型结果"]
+    },
+    {
+      "id": "timeout-degrades",
+      "category": "timeout",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "messages": ["找一家适合周末聚餐的店"],
+      "fixtureResult": "timeout",
+      "expected": {
+        "outcome": "TIMEOUT",
+        "shopNames": []
+      },
+      "manualReview": ["客户端超时后是否保留用户输入并允许重试"]
+    },
+    {
+      "id": "invalid-empty-message",
+      "category": "invalid-request",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "messages": ["   "],
+      "fixtureResult": "invalid-request",
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "degraded": true,
+        "errorCode": "INVALID_REQUEST",
+        "shopNames": []
+      },
+      "manualReview": ["空输入是否被明确拒绝"]
+    },
+    {
+      "id": "missing-login",
+      "category": "unauthorized",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "messages": ["找茶餐厅"],
+      "auth": "none",
+      "expected": {
+        "httpStatus": 401,
+        "shopNames": []
+      },
+      "manualReview": ["未登录状态是否清楚且不显示推荐"]
+    }
+  ]
+}

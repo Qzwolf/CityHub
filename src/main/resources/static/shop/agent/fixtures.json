@@ -1,0 +1,186 @@
+{
+  "success": {
+    "httpStatus": 200,
+    "body": {
+      "conversationId": "demo-001",
+      "answer": "为你找到两家适合用餐的门店，预算和评分均来自门店工具。",
+      "recommendations": [
+        {
+          "id": 1,
+          "name": "103茶餐厅",
+          "address": "金华路锦昌文华苑29号",
+          "avgPrice": 80,
+          "score": 45,
+          "openHours": "10:00-22:00"
+        },
+        {
+          "id": 3,
+          "name": "新白鹿餐厅(运河上街店)",
+          "address": "台州路2号运河上街购物中心F5",
+          "avgPrice": 61,
+          "score": 46,
+          "openHours": "10:30-21:00"
+        }
+      ],
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "success",
+          "detail": "按关键词和人均预算返回 2 家候选门店"
+        }
+      ],
+      "degraded": false
+    }
+  },
+  "coupon": {
+    "httpStatus": 200,
+    "body": {
+      "conversationId": "demo-001",
+      "answer": "103茶餐厅有一张可用优惠券：50元代金券，工具返回的优惠金额为25元。",
+      "recommendations": [
+        {
+          "id": 1,
+          "name": "103茶餐厅",
+          "address": "金华路锦昌文华苑29号",
+          "avgPrice": 80,
+          "score": 45,
+          "openHours": "10:00-22:00"
+        }
+      ],
+      "steps": [
+        {
+          "tool": "listVouchers",
+          "status": "success",
+          "detail": "门店 1：返回 1 张有效优惠券"
+        }
+      ],
+      "degraded": false
+    }
+  },
+  "empty": {
+    "httpStatus": 200,
+    "body": {
+      "conversationId": "demo-001",
+      "answer": "没有找到符合条件的门店，可以尝试放宽预算或缩短门店名称。",
+      "recommendations": [],
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "success",
+          "detail": "返回 0 家门店"
+        }
+      ],
+      "degraded": false
+    }
+  },
+  "not-configured": {
+    "httpStatus": 200,
+    "body": {
+      "conversationId": "demo-001",
+      "answer": "智能店铺助手尚未配置语言模型，请先使用 /agent/shop 规则版接口。",
+      "recommendations": [],
+      "steps": [
+        {
+          "tool": "agent-engine",
+          "status": "degraded",
+          "detail": "LLM engine is not configured"
+        }
+      ],
+      "degraded": true,
+      "errorCode": "AGENT_NOT_CONFIGURED"
+    }
+  },
+  "invalid-request": {
+    "httpStatus": 200,
+    "body": {
+      "conversationId": "demo-001",
+      "answer": "请输入找店需求。",
+      "recommendations": [],
+      "steps": [
+        {
+          "tool": "input-validation",
+          "status": "rejected",
+          "detail": "message is required"
+        }
+      ],
+      "degraded": true,
+      "errorCode": "INVALID_REQUEST"
+    }
+  },
+  "tool-failure": {
+    "httpStatus": 200,
+    "body": {
+      "conversationId": "demo-001",
+      "answer": "门店查询暂时不可用，目前无法给出可靠推荐，请稍后再试。",
+      "recommendations": [],
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "failed",
+          "detail": "SHOP_SEARCH_FAILED"
+        }
+      ],
+      "degraded": true,
+      "errorCode": "SHOP_SEARCH_FAILED"
+    }
+  },
+  "multi-turn": {
+    "httpStatus": 200,
+    "body": {
+      "conversationId": "demo-001",
+      "answer": "你刚才提到的第二家是新白鹿餐厅，人均61元，评分46。",
+      "recommendations": [
+        {
+          "id": 3,
+          "name": "新白鹿餐厅(运河上街店)",
+          "address": "台州路2号运河上街购物中心F5",
+          "avgPrice": 61,
+          "score": 46,
+          "openHours": "10:30-21:00"
+        }
+      ],
+      "steps": [
+        {
+          "tool": "conversation-context",
+          "status": "success",
+          "detail": "使用会话 demo-001 中的上一轮候选门店"
+        }
+      ],
+      "degraded": false
+    }
+  },
+  "rule-coupon": {
+    "httpStatus": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "answer": "103茶餐厅 有优惠：50元代金券",
+        "shop": {
+          "id": 1,
+          "name": "103茶餐厅",
+          "address": "金华路锦昌文华苑29号",
+          "avgPrice": 80,
+          "score": 45,
+          "openHours": "10:00-22:00"
+        },
+        "voucher": {
+          "id": 1,
+          "shopId": 1,
+          "title": "50元代金券",
+          "subTitle": "周一至周日均可使用",
+          "rules": "全场通用",
+          "payValue": 4750,
+          "actualValue": 5000,
+          "type": 0,
+          "stock": 100,
+          "saving": 250
+        },
+        "steps": [
+          "searchShops",
+          "listVouchers(1)"
+        ]
+      },
+      "total": null
+    }
+  }
+}

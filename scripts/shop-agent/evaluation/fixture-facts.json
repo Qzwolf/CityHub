@@ -1,0 +1,36 @@
+{
+  "version": "test-fixture-v1",
+  "source": "C 层固定公共 DTO 夹具；不是数据库快照，也不作为线上事实来源",
+  "shops": [
+    {
+      "id": 1,
+      "name": "103茶餐厅",
+      "address": "金华路锦昌文华苑29号",
+      "avgPrice": 80,
+      "score": 45,
+      "openHours": "10:00-22:00"
+    },
+    {
+      "id": 3,
+      "name": "新白鹿餐厅(运河上街店)",
+      "address": "台州路2号运河上街购物中心F5",
+      "avgPrice": 61,
+      "score": 46,
+      "openHours": "10:30-21:00"
+    }
+  ],
+  "vouchers": [
+    {
+      "id": 1,
+      "shopId": 1,
+      "title": "50元代金券",
+      "payValue": 4750,
+      "actualValue": 5000,
+      "saving": 250
+    }
+  ],
+  "units": {
+    "avgPrice": "整数元",
+    "voucherAmounts": "分"
+  }
+}
