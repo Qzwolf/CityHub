@@ -124,6 +124,12 @@
       "errorCode": "SHOP_SEARCH_FAILED"
     }
   },
+  "unauthorized": {
+    "httpStatus": 401,
+    "body": {
+      "errorMsg": "未登录"
+    }
+  },
   "multi-turn": {
     "httpStatus": 200,
     "body": {
