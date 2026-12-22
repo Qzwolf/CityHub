@@ -3,6 +3,7 @@
 
   const core = window.CityHubAgentCore;
   const agentApi = window.CityHubAgentApi;
+  const renderer = window.CityHubAgentRenderer;
   const params = new URLSearchParams(window.location.search);
   const mockScenario = params.get("mock");
   let state = core.createInitialState("/agent/shop/chat", mockScenario);
@@ -163,6 +164,8 @@
     elements.messages.replaceChildren();
     showBubble("user", message.trim());
     state = core.startSending(state, message.trim());
+    clearResult();
+    showStatus("正在生成推荐", "正在等待 Agent 返回；本页面同时只发送一个请求。", "ok");
     setBusy(true);
     const request = isMock() ? mockSend(message) : sendLive(message);
     request.then(function (response) {
@@ -173,6 +176,7 @@
     }).finally(function () {
       setBusy(false);
       renderShell();
+      renderer.renderEvidence(state, elements);
     });
   }
 
