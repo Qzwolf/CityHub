@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop Agent 页面自测</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="panel" style="max-width: 820px; margin: 2rem auto;">
+    <p class="eyebrow" style="color: var(--green);">C 层离线测试</p>
+    <h1>页面状态与公共 DTO 自测</h1>
+    <p>此页面不调用模型或数据库，只验证静态页面能加载公共契约夹具。</p>
+    <p id="summary" class="status-box">正在运行…</p>
+    <ol id="results"></ol>
+    <p><a href="index.html?mock=success">返回演示页面</a></p>
+  </main>
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      "use strict";
+      const core = window.CityHubAgentCore;
+      const list = document.getElementById("results");
+      const summary = document.getElementById("summary");
+      let failed = 0;
+      async function run(name, fn) {
+        try {
+          await fn();
+          const item = document.createElement("li");
+          item.className = "step-success";
+          item.textContent = "PASS " + name;
+          list.appendChild(item);
+        } catch (error) {
+          failed++;
+          const item = document.createElement("li");
+          item.className = "step-failed";
+          item.textContent = "FAIL " + name + "：" + error.message;
+          list.appendChild(item);
+        }
+      }
+      function equal(actual, expected, message) {
+        if (actual !== expected) throw new Error((message || "值不相等") + "：期望 " + expected + "，实际 " + actual);
+      }
+      try {
+        const fixtures = await fetch("fixtures.json").then(function (response) { return response.json(); });
+        await run("成功夹具符合聊天响应契约", function () {
+          const result = core.normalizeChatResponse(fixtures.success.body);
+          equal(result.recommendations.length, 2);
+          equal(result.degraded, false);
+        });
+        await run("空结果被单独识别", function () {
+          const result = core.normalizeChatResponse(fixtures.empty.body);
+          equal(core.phaseForResponse(result), core.PHASE.EMPTY);
+        });
+        await run("模型未配置以降级状态展示", function () {
+          const result = core.normalizeChatResponse(fixtures["not-configured"].body);
+          equal(core.phaseForResponse(result), core.PHASE.DEGRADED);
+          equal(result.errorCode, "AGENT_NOT_CONFIGURED");
+        });
+        await run("规则型优惠券金额保持 Java 返回值", function () {
+          const result = core.normalizeRuleResponse(fixtures["rule-coupon"].body);
+          equal(result.voucher.payValue, 4750);
+          equal(result.voucher.saving, 250);
+        });
+        await run("多轮响应保留会话标识", function () {
+          const result = core.normalizeChatResponse(fixtures["multi-turn"].body);
+          equal(result.conversationId, "demo-001");
+        });
+      } catch (error) {
+        failed++;
+        list.textContent = "测试夹具加载失败：" + error.message;
+      }
+      summary.textContent = failed === 0 ? "全部通过" : failed + " 项失败";
+      summary.className = "status-box " + (failed === 0 ? "status-ok" : "status-error");
+    })();
+  </script>
+</body>
+</html>

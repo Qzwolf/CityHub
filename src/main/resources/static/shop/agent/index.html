@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CityHub 智能找店助手</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">CityHub · Shop Agent</p>
+      <h1>智能找店助手</h1>
+      <p class="subtitle">用自然语言找店、查预算和理解推荐依据。</p>
+    </div>
+    <span id="modeBadge" class="badge badge-live">实时接口</span>
+  </header>
+
+  <main class="layout">
+    <section class="panel conversation" aria-label="对话区域">
+      <div class="toolbar">
+        <label>调用方式
+          <select id="endpointSelect">
+            <option value="/agent/shop/chat">智能对话 /agent/shop/chat</option>
+            <option value="/agent/shop">规则对照 /agent/shop</option>
+          </select>
+        </label>
+        <label id="mockControl" hidden>演示场景
+          <select id="mockSelect">
+            <option value="success">成功推荐</option>
+            <option value="coupon">优惠券对话</option>
+            <option value="empty">无结果</option>
+            <option value="not-configured">模型未配置</option>
+            <option value="invalid-request">参数错误</option>
+            <option value="tool-failure">工具失败</option>
+            <option value="timeout">请求超时</option>
+            <option value="multi-turn">多轮会话</option>
+            <option value="rule-coupon">规则型优惠券</option>
+          </select>
+        </label>
+        <button id="newConversationButton" type="button" class="secondary">新建会话</button>
+      </div>
+
+      <div id="authArea" class="auth-area">
+        <label for="tokenInput">登录 token（仅保存在当前页面内存）</label>
+        <input id="tokenInput" type="password" autocomplete="off" placeholder="粘贴 CityHub 登录 token">
+      </div>
+
+      <div id="conversationMeta" class="meta">尚无会话</div>
+      <div id="messages" class="messages" aria-live="polite">
+        <p class="welcome">输入一个找店需求，例如“找茶餐厅，人均100元，有券吗？”</p>
+      </div>
+
+      <form id="chatForm" class="composer">
+        <label class="sr-only" for="messageInput">找店需求</label>
+        <textarea id="messageInput" rows="3" maxlength="1000"
+          placeholder="找茶餐厅，人均100元，有券吗？"></textarea>
+        <button id="sendButton" type="submit">发送</button>
+      </form>
+      <p id="inputHint" class="hint">最多 1000 个字符；Java 返回前不会在界面计算优惠。</p>
+    </section>
+
+    <aside class="panel evidence" aria-label="推荐信息与工具步骤">
+      <section>
+        <h2>推荐门店</h2>
+        <div id="recommendations" class="cards">
+          <p class="empty-state">发送消息后，门店和优惠券信息会显示在这里。</p>
+        </div>
+      </section>
+      <section id="voucherSection" hidden>
+        <h2>规则型优惠券结果</h2>
+        <div id="voucherCard"></div>
+      </section>
+      <section>
+        <h2>工具步骤与推荐依据</h2>
+        <ol id="steps" class="steps">
+          <li class="empty-state">暂无工具步骤。</li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <span>页面只调用 Agent HTTP 接口；不直接访问数据库。</span>
+    <a href="tests.html">运行浏览器自测</a>
+  </footer>
+
+  <script src="core.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
