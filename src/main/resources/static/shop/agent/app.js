@@ -2,10 +2,16 @@
   "use strict";
 
   const core = window.CityHubAgentCore;
+  const agentApi = window.CityHubAgentApi;
   const params = new URLSearchParams(window.location.search);
   const mockScenario = params.get("mock");
   let state = core.createInitialState("/agent/shop/chat", mockScenario);
   let fixturesPromise = null;
+  const liveClient = agentApi.createClient({
+    fetchImpl: window.fetch.bind(window),
+    timeoutMs: 30000,
+    tokenProvider: function () { return elements.token.value; }
+  });
 
   const elements = {
     form: document.getElementById("chatForm"),
@@ -107,6 +113,7 @@
       }
       const name = state.mockScenario === "rule-coupon" ? "rule-coupon" : state.mockScenario;
       const fixture = fixtures[name];
+      if (name === "rule-coupon") state.endpoint = "/agent/shop";
       if (!fixture) {
         const error = new Error("响应协议错误：未知演示场景 " + name);
         error.name = "ProtocolError";
@@ -115,6 +122,11 @@
       if (fixture.body.success !== undefined) return core.normalizeRuleResponse(fixture.body);
       return core.normalizeChatResponse(fixture.body);
     });
+  }
+
+  function sendLive(message) {
+    if (state.endpoint === "/agent/shop") return liveClient.sendRule(message);
+    return liveClient.sendChat(message, state.conversationId);
   }
 
   function renderShell() {
@@ -152,13 +164,12 @@
     showBubble("user", message.trim());
     state = core.startSending(state, message.trim());
     setBusy(true);
-    const request = isMock() ? mockSend(message) : Promise.reject(Object.assign(new Error("live pending"), {
-      name: "LiveNotConnected"
-    }));
+    const request = isMock() ? mockSend(message) : sendLive(message);
     request.then(function (response) {
       state = core.applyResponse(state, response);
     }).catch(function (error) {
-      state = core.applyFailure(state, core.failureForException(error));
+      state = core.applyFailure(state, error && error.failure
+        ? error.failure : core.failureForException(error));
     }).finally(function () {
       setBusy(false);
       renderShell();
@@ -174,6 +185,11 @@
     if (isMock()) {
       state.mockScenario = state.endpoint === "/agent/shop" ? "rule-coupon" : "success";
       elements.mockSelect.value = state.mockScenario;
+    }
+    if (!isMock()) {
+      const typed = elements.input.value;
+      state = core.createInitialState(state.endpoint, null);
+      state.submittedMessage = typed;
     }
     renderMeta();
   });
