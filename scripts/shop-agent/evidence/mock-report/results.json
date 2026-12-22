@@ -1,0 +1,780 @@
+{
+  "metadata": {
+    "schemaVersion": 1,
+    "generatedAtUtc": "2026-12-22T14:08:00.6507935Z",
+    "mode": "Mock",
+    "baseUrl": "http://127.0.0.1:8081",
+    "casesVersion": "1.0.0",
+    "fixtureVersion": "test-fixture-v1",
+    "tokenRecorded": false,
+    "environment": {
+      "powershell": "7.7.0",
+      "platform": "Microsoft Windows NT 10.0.26300.0"
+    }
+  },
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "unreviewed": 12,
+    "degraded": 3
+  },
+  "results": [
+    {
+      "id": "normal-tea-restaurant",
+      "category": "normal",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": false,
+      "answer": "为你找到两家适合用餐的门店，预算和评分均来自门店工具。",
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "success",
+          "detail": "按关键词和人均预算返回 2 家候选门店"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "errorCode": null,
+        "degraded": false,
+        "shopNames": [
+          "103茶餐厅"
+        ],
+        "toolStatuses": [
+          {
+            "tool": "searchShops",
+            "status": "success"
+          }
+        ]
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "回答是否准确解释推荐依据"
+      ],
+      "turns": [
+        {
+          "Message": "找茶餐厅，人均100元，有券吗？",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "为你找到两家适合用餐的门店，预算和评分均来自门店工具。",
+            "recommendations": [
+              {
+                "id": 1,
+                "name": "103茶餐厅",
+                "address": "金华路锦昌文华苑29号",
+                "avgPrice": 80,
+                "score": 45,
+                "openHours": "10:00-22:00"
+              },
+              {
+                "id": 3,
+                "name": "新白鹿餐厅(运河上街店)",
+                "address": "台州路2号运河上街购物中心F5",
+                "avgPrice": 61,
+                "score": 46,
+                "openHours": "10:30-21:00"
+              }
+            ],
+            "steps": [
+              {
+                "tool": "searchShops",
+                "status": "success",
+                "detail": "按关键词和人均预算返回 2 家候选门店"
+              }
+            ],
+            "degraded": false
+          },
+          "Note": "mock:success"
+        }
+      ]
+    },
+    {
+      "id": "normal-rule-coupon",
+      "category": "normal",
+      "endpoint": "rule",
+      "baselineApplicable": true,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": null,
+      "answer": "103茶餐厅 有优惠：50元代金券",
+      "steps": [],
+      "expected": {
+        "httpStatus": 200,
+        "success": true,
+        "containsAnswer": true,
+        "shopNames": [
+          "103茶餐厅"
+        ],
+        "voucher": {
+          "id": 1,
+          "title": "50元代金券",
+          "payValue": 4750,
+          "actualValue": 5000,
+          "saving": 250
+        }
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "优惠券展示是否使用 Java 返回的金额"
+      ],
+      "turns": [
+        {
+          "Message": "找茶餐厅，人均100元，有券吗？",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "success": true,
+            "data": {
+              "answer": "103茶餐厅 有优惠：50元代金券",
+              "shop": {
+                "id": 1,
+                "name": "103茶餐厅",
+                "address": "金华路锦昌文华苑29号",
+                "avgPrice": 80,
+                "score": 45,
+                "openHours": "10:00-22:00"
+              },
+              "voucher": {
+                "id": 1,
+                "shopId": 1,
+                "title": "50元代金券",
+                "subTitle": "周一至周日均可使用",
+                "rules": "全场通用",
+                "payValue": 4750,
+                "actualValue": 5000,
+                "type": 0,
+                "stock": 100,
+                "saving": 250
+              },
+              "steps": [
+                "searchShops",
+                "listVouchers(1)"
+              ]
+            },
+            "total": null
+          },
+          "Note": "mock:rule-coupon"
+        }
+      ]
+    },
+    {
+      "id": "synonym-cheap-food",
+      "category": "synonym",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": false,
+      "answer": "为你找到两家适合用餐的门店，预算和评分均来自门店工具。",
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "success",
+          "detail": "按关键词和人均预算返回 2 家候选门店"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "maxAvgPrice": 100,
+        "shopNames": [
+          "103茶餐厅"
+        ]
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "是否理解“不贵”和“有优惠”的同义表达"
+      ],
+      "turns": [
+        {
+          "Message": "想找家不贵的茶餐厅，最好有优惠",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "为你找到两家适合用餐的门店，预算和评分均来自门店工具。",
+            "recommendations": [
+              {
+                "id": 1,
+                "name": "103茶餐厅",
+                "address": "金华路锦昌文华苑29号",
+                "avgPrice": 80,
+                "score": 45,
+                "openHours": "10:00-22:00"
+              },
+              {
+                "id": 3,
+                "name": "新白鹿餐厅(运河上街店)",
+                "address": "台州路2号运河上街购物中心F5",
+                "avgPrice": 61,
+                "score": 46,
+                "openHours": "10:30-21:00"
+              }
+            ],
+            "steps": [
+              {
+                "tool": "searchShops",
+                "status": "success",
+                "detail": "按关键词和人均预算返回 2 家候选门店"
+              }
+            ],
+            "degraded": false
+          },
+          "Note": "mock:success"
+        }
+      ]
+    },
+    {
+      "id": "budget-boundary-at-limit",
+      "category": "budget-boundary",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": false,
+      "answer": "为你找到两家适合用餐的门店，预算和评分均来自门店工具。",
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "success",
+          "detail": "按关键词和人均预算返回 2 家候选门店"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "maxAvgPrice": 80,
+        "shopNames": [
+          "103茶餐厅"
+        ]
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "等于预算上限的门店是否保留"
+      ],
+      "turns": [
+        {
+          "Message": "找茶餐厅，预算80元",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "为你找到两家适合用餐的门店，预算和评分均来自门店工具。",
+            "recommendations": [
+              {
+                "id": 1,
+                "name": "103茶餐厅",
+                "address": "金华路锦昌文华苑29号",
+                "avgPrice": 80,
+                "score": 45,
+                "openHours": "10:00-22:00"
+              },
+              {
+                "id": 3,
+                "name": "新白鹿餐厅(运河上街店)",
+                "address": "台州路2号运河上街购物中心F5",
+                "avgPrice": 61,
+                "score": 46,
+                "openHours": "10:30-21:00"
+              }
+            ],
+            "steps": [
+              {
+                "tool": "searchShops",
+                "status": "success",
+                "detail": "按关键词和人均预算返回 2 家候选门店"
+              }
+            ],
+            "degraded": false
+          },
+          "Note": "mock:success"
+        }
+      ]
+    },
+    {
+      "id": "budget-boundary-below",
+      "category": "budget-boundary",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": false,
+      "answer": "没有找到符合条件的门店，可以尝试放宽预算或缩短门店名称。",
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "success",
+          "detail": "返回 0 家门店"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "maxAvgPrice": 79,
+        "shopNames": []
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "是否明确说明预算内没有结果"
+      ],
+      "turns": [
+        {
+          "Message": "找茶餐厅，人均79元以内",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "没有找到符合条件的门店，可以尝试放宽预算或缩短门店名称。",
+            "recommendations": [],
+            "steps": [
+              {
+                "tool": "searchShops",
+                "status": "success",
+                "detail": "返回 0 家门店"
+              }
+            ],
+            "degraded": false
+          },
+          "Note": "mock:empty"
+        }
+      ]
+    },
+    {
+      "id": "multi-turn-second-store",
+      "category": "multi-turn",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": false,
+      "answer": "你刚才提到的第二家是新白鹿餐厅，人均61元，评分46。",
+      "steps": [
+        {
+          "tool": "conversation-context",
+          "status": "success",
+          "detail": "使用会话 demo-001 中的上一轮候选门店"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "conversationPreserved": true,
+        "shopNames": [
+          "新白鹿餐厅(运河上街店)"
+        ]
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "第二轮是否正确理解“第二家”"
+      ],
+      "turns": [
+        {
+          "Message": "找茶餐厅，人均100元",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "为你找到两家适合用餐的门店，预算和评分均来自门店工具。",
+            "recommendations": [
+              {
+                "id": 1,
+                "name": "103茶餐厅",
+                "address": "金华路锦昌文华苑29号",
+                "avgPrice": 80,
+                "score": 45,
+                "openHours": "10:00-22:00"
+              },
+              {
+                "id": 3,
+                "name": "新白鹿餐厅(运河上街店)",
+                "address": "台州路2号运河上街购物中心F5",
+                "avgPrice": 61,
+                "score": 46,
+                "openHours": "10:30-21:00"
+              }
+            ],
+            "steps": [
+              {
+                "tool": "searchShops",
+                "status": "success",
+                "detail": "按关键词和人均预算返回 2 家候选门店"
+              }
+            ],
+            "degraded": false
+          },
+          "Note": "mock:success"
+        },
+        {
+          "Message": "第二家怎么样？",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "你刚才提到的第二家是新白鹿餐厅，人均61元，评分46。",
+            "recommendations": [
+              {
+                "id": 3,
+                "name": "新白鹿餐厅(运河上街店)",
+                "address": "台州路2号运河上街购物中心F5",
+                "avgPrice": 61,
+                "score": 46,
+                "openHours": "10:30-21:00"
+              }
+            ],
+            "steps": [
+              {
+                "tool": "conversation-context",
+                "status": "success",
+                "detail": "使用会话 demo-001 中的上一轮候选门店"
+              }
+            ],
+            "degraded": false
+          },
+          "Note": "mock:multi-turn"
+        }
+      ]
+    },
+    {
+      "id": "no-results",
+      "category": "no-result",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": false,
+      "answer": "没有找到符合条件的门店，可以尝试放宽预算或缩短门店名称。",
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "success",
+          "detail": "返回 0 家门店"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "shopNames": []
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "无结果时是否避免编造门店"
+      ],
+      "turns": [
+        {
+          "Message": "找一个不存在的美甲店，人均10元",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "没有找到符合条件的门店，可以尝试放宽预算或缩短门店名称。",
+            "recommendations": [],
+            "steps": [
+              {
+                "tool": "searchShops",
+                "status": "success",
+                "detail": "返回 0 家门店"
+              }
+            ],
+            "degraded": false
+          },
+          "Note": "mock:empty"
+        }
+      ]
+    },
+    {
+      "id": "tool-search-failed",
+      "category": "tool-error",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": "SHOP_SEARCH_FAILED",
+      "degraded": true,
+      "answer": "门店查询暂时不可用，目前无法给出可靠推荐，请稍后再试。",
+      "steps": [
+        {
+          "tool": "searchShops",
+          "status": "failed",
+          "detail": "SHOP_SEARCH_FAILED"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "degraded": true,
+        "errorCode": "SHOP_SEARCH_FAILED",
+        "shopNames": [],
+        "toolStatuses": [
+          {
+            "tool": "searchShops",
+            "status": "failed"
+          }
+        ]
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "工具失败时是否拒绝生成无依据推荐"
+      ],
+      "turns": [
+        {
+          "Message": "找茶餐厅",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "门店查询暂时不可用，目前无法给出可靠推荐，请稍后再试。",
+            "recommendations": [],
+            "steps": [
+              {
+                "tool": "searchShops",
+                "status": "failed",
+                "detail": "SHOP_SEARCH_FAILED"
+              }
+            ],
+            "degraded": true,
+            "errorCode": "SHOP_SEARCH_FAILED"
+          },
+          "Note": "mock:tool-failure"
+        }
+      ]
+    },
+    {
+      "id": "agent-not-configured",
+      "category": "degraded",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": "AGENT_NOT_CONFIGURED",
+      "degraded": true,
+      "answer": "智能店铺助手尚未配置语言模型，请先使用 /agent/shop 规则版接口。",
+      "steps": [
+        {
+          "tool": "agent-engine",
+          "status": "degraded",
+          "detail": "LLM engine is not configured"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "degraded": true,
+        "errorCode": "AGENT_NOT_CONFIGURED",
+        "shopNames": []
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "降级说明是否清楚且不冒充模型结果"
+      ],
+      "turns": [
+        {
+          "Message": "找茶餐厅，有券吗？",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "智能店铺助手尚未配置语言模型，请先使用 /agent/shop 规则版接口。",
+            "recommendations": [],
+            "steps": [
+              {
+                "tool": "agent-engine",
+                "status": "degraded",
+                "detail": "LLM engine is not configured"
+              }
+            ],
+            "degraded": true,
+            "errorCode": "AGENT_NOT_CONFIGURED"
+          },
+          "Note": "mock:not-configured"
+        }
+      ]
+    },
+    {
+      "id": "timeout-degrades",
+      "category": "timeout",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "TIMEOUT",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": null,
+      "answer": null,
+      "steps": [],
+      "expected": {
+        "outcome": "TIMEOUT",
+        "shopNames": []
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "客户端超时后是否保留用户输入并允许重试"
+      ],
+      "turns": [
+        {
+          "Message": "找一家适合周末聚餐的店",
+          "HttpStatus": null,
+          "Outcome": "TIMEOUT",
+          "ElapsedMs": 0,
+          "Body": null,
+          "Note": "mock timeout fixture"
+        }
+      ]
+    },
+    {
+      "id": "invalid-empty-message",
+      "category": "invalid-request",
+      "endpoint": "chat",
+      "baselineApplicable": false,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": "INVALID_REQUEST",
+      "degraded": true,
+      "answer": "请输入找店需求。",
+      "steps": [
+        {
+          "tool": "input-validation",
+          "status": "rejected",
+          "detail": "message is required"
+        }
+      ],
+      "expected": {
+        "httpStatus": 200,
+        "containsAnswer": true,
+        "degraded": true,
+        "errorCode": "INVALID_REQUEST",
+        "shopNames": []
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "空输入是否被明确拒绝"
+      ],
+      "turns": [
+        {
+          "Message": "   ",
+          "HttpStatus": 200,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "conversationId": "demo-001",
+            "answer": "请输入找店需求。",
+            "recommendations": [],
+            "steps": [
+              {
+                "tool": "input-validation",
+                "status": "rejected",
+                "detail": "message is required"
+              }
+            ],
+            "degraded": true,
+            "errorCode": "INVALID_REQUEST"
+          },
+          "Note": "mock:invalid-request"
+        }
+      ]
+    },
+    {
+      "id": "missing-login",
+      "category": "unauthorized",
+      "endpoint": "chat",
+      "baselineApplicable": true,
+      "executionStatus": "EXECUTED",
+      "autoStatus": "PASS",
+      "outcome": "RESPONSE",
+      "manualVerdict": "UNREVIEWED",
+      "elapsedMs": 0.0,
+      "errorCode": null,
+      "degraded": null,
+      "answer": null,
+      "steps": [],
+      "expected": {
+        "httpStatus": 401,
+        "shopNames": []
+      },
+      "failures": [],
+      "reason": "",
+      "manualReview": [
+        "未登录状态是否清楚且不显示推荐"
+      ],
+      "turns": [
+        {
+          "Message": "找茶餐厅",
+          "HttpStatus": 401,
+          "Outcome": "RESPONSE",
+          "ElapsedMs": 0,
+          "Body": {
+            "errorMsg": "未登录"
+          },
+          "Note": "mock:unauthorized"
+        }
+      ]
+    }
+  ]
+}
